@@ -94,6 +94,18 @@ class Alarm extends CustomizableListItem {
   /// channel has no 0% to ask for.
   double get playbackVolume => isMuted ? 0.0 : 100.0;
   double get snoozeLength => _settings.getSetting("Length").value;
+  /// Whether the ringing screen opens on the mission (maths and other tasks)
+  /// with only a small snooze button, instead of the classic big dismiss and
+  /// snooze buttons. Defaults to mission-first for alarms saved before this
+  /// setting existed.
+  bool get missionFirst => _settings.getSetting("Mission First").value;
+  /// Whether tapping an empty part of the ringing screen mutes the alarm.
+  bool get tapToMute => _settings.getSetting("Tap to Mute").value;
+  /// How long one tap-to-mute silences the alarm, in seconds (10, 30, 60).
+  int get muteLengthSeconds =>
+      _settings.getSetting("Mute Length Seconds").value.toInt();
+  /// Whether the small corner snooze button is shown on the ringing screen.
+  bool get showSmallSnooze => _settings.getSetting("Show Small Snooze").value;
   List<AlarmTask> get tasks => _settings.getSetting("Tasks").value;
   List<Tag> get tags => _settings.getSetting("Tags").value;
   int get maxSnoozes => _settings.getSetting("Max Snoozes").value.toInt();

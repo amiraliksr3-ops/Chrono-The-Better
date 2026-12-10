@@ -28,7 +28,7 @@ import 'package:clock_app/timer/types/time_duration.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
-const alarmSchemaVersion = 5;
+const alarmSchemaVersion = 6;
 
 SettingGroup alarmSettingsSchema = SettingGroup(
   version: alarmSchemaVersion,
@@ -290,6 +290,66 @@ SettingGroup alarmSettingsSchema = SettingGroup(
       summarySettings: [
         "Enabled",
         "Length",
+      ],
+    ),
+    SettingGroup(
+      "Ringing Screen",
+      (context) => AppLocalizations.of(context)!.ringingScreenSettingGroup,
+      [
+        SelectSetting<bool>(
+          "Mission First",
+          (context) => AppLocalizations.of(context)!.ringingScreenSetting,
+          [
+            SelectSettingOption(
+                (context) =>
+                    AppLocalizations.of(context)!.ringingScreenMissionFirst,
+                true,
+                getDescription: (context) =>
+                    AppLocalizations.of(context)!.ringingScreenMissionFirstDescription),
+            SelectSettingOption(
+                (context) =>
+                    AppLocalizations.of(context)!.ringingScreenClassic,
+                false,
+                getDescription: (context) =>
+                    AppLocalizations.of(context)!.ringingScreenClassicDescription),
+          ],
+        ),
+        SwitchSetting(
+            "Tap to Mute",
+            (context) => AppLocalizations.of(context)!.tapToMuteSetting,
+            true,
+            getDescription: (context) =>
+                AppLocalizations.of(context)!.tapToMuteSettingDescription),
+        SelectSetting<int>(
+          "Mute Length Seconds",
+          (context) => AppLocalizations.of(context)!.muteLengthSetting,
+          [
+            SelectSettingOption(
+                (context) => AppLocalizations.of(context)!.muteLength10,
+                10),
+            SelectSettingOption(
+                (context) => AppLocalizations.of(context)!.muteLength30,
+                30),
+            SelectSettingOption(
+                (context) => AppLocalizations.of(context)!.muteLength60,
+                60),
+          ],
+          defaultValue: 1,
+          enableConditions: [
+            ValueCondition(["Tap to Mute"], (value) => value == true)
+          ],
+        ),
+        SwitchSetting(
+            "Show Small Snooze",
+            (context) => AppLocalizations.of(context)!.showSmallSnoozeSetting,
+            true,
+            getDescription: (context) =>
+                AppLocalizations.of(context)!.showSmallSnoozeSettingDescription),
+      ],
+      icon: Icons.alarm_on_rounded,
+      summarySettings: [
+        "Mission First",
+        "Tap to Mute",
       ],
     ),
     CustomizableListSetting<AlarmTask>(

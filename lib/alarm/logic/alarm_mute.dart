@@ -38,7 +38,16 @@ class AlarmMuteController extends ChangeNotifier {
   @visibleForTesting
   static Duration? debugMuteDuration;
 
-  Duration get _effectiveMuteDuration => debugMuteDuration ?? muteDuration;
+  /// Per-ring mute length from Settings (10, 30, or 60 seconds). Zero means
+  /// "use the default". Set by the ringing screen in `reset` before any tap
+  /// can mute, so an empty-screen tap mutes for the chosen length. Mission
+  /// interaction while muted renews for this same length.
+  Duration _configuredMuteDuration = muteDuration;
+
+  /// The mute length for the current ringing session.
+  Duration get configuredMuteDuration => _configuredMuteDuration;
+
+  Duration get _effectiveMuteDuration => debugMuteDuration ?? _configuredMuteDuration;
 
   /// Whether the alarm is currently muted.
   bool get isMuted => _isMuted;
@@ -60,13 +69,23 @@ class AlarmMuteController extends ChangeNotifier {
   int get remainingSeconds =>
       (remainingFraction * _effectiveMuteDuration.inSeconds).round();
 
+  /// Configures the mute length for this ringing session. Values below one
+  /// second fall back to the 30 second default so a bad stored value can
+  /// never mute forever or fire immediately.
+  void setMuteDuration(Duration duration) {
+    _configuredMuteDuration =
+        duration.inSeconds >= 1 ? duration : muteDuration;
+  }
+
   /// Silences the alarm sound and vibration. If the alarm is already muted,
-  /// restarts the 30 second countdown instead.
+  /// does nothing: a tap while muted must not extend the mute, otherwise one
+  /// sleepy swipe after another would silence the alarm for good. Mission
+  /// interaction still renews the countdown via [interact].
   void start() {
     if (_isMuted) {
-      IsolateNameServer.lookupPortByName(alarmMutePortName)
-          ?.send(["renew", _targetVolume, _effectiveMuteDuration.inSeconds]);
-      _restartCountdown();
+      // A tap while muted must not extend the mute. Mission interaction
+      // while muted renews through [interact] instead, so one sleepy swipe
+      // after another can never keep the alarm silent forever.
       return;
     }
     _isMuted = true;
@@ -137,9 +156,11 @@ class AlarmMuteController extends ChangeNotifier {
   }
 
   /// Fully resets the controller for a new ringing session and applies
-  /// [initialVolume] as the target volume.
-  void reset(double initialVolume) {
+  /// [initialVolume] as the target volume. [muteDuration] sets how long one
+  /// tap-to-mute lasts for this ring; it defaults to 30 seconds.
+  void reset(double initialVolume, {Duration? muteDuration}) {
     cancel();
+    if (muteDuration != null) setMuteDuration(muteDuration);
     setTargetVolume(initialVolume);
   }
 }

@@ -476,7 +476,7 @@
   "skipAllFilteredAlarmsAction": "Skip all filtered alarms",
   "@skipAllFilteredAlarmsAction": {},
   "shuffleAlarmMelodiesAction": "Shuffle melodies for all filtered alarms",
-  "@shuffleAlarmMelodiesAction":{},
+  "@shuffleAlarmMelodiesAction": {},
   "cancelSkipAllFilteredAlarmsAction": "Cancel skip all filtered alarms",
   "@cancelSkipAllFilteredAlarmsAction": {},
   "deleteAllFilteredAction": "Delete all filtered items",
@@ -516,11 +516,32 @@
   "alarmDescriptionDays": "On {days}",
   "@alarmDescriptionDays": {},
   "alarmDescriptionRange": "{interval, select, daily{Daily} weekly{Weekly} other{Other}} from {startDate} to {endDate}",
-  "@alarmDescriptionRange": {},
+  "@alarmDescriptionRange": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      },
+      "startDate": {
+        "type": "String"
+      },
+      "endDate": {
+        "type": "String"
+      }
+    }
+  },
   "stopwatchSlowest": "Slowest",
   "@stopwatchSlowest": {},
   "alarmDescriptionDates": "On {date}{count, plural, =0{} =1{ and 1 other date} other{ and {count} other dates}}",
-  "@alarmDescriptionDates": {},
+  "@alarmDescriptionDates": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "stopwatchAverage": "Average",
   "@stopwatchAverage": {},
   "defaultSettingGroup": "Default Settings",
@@ -602,7 +623,16 @@
   "addLengthSetting": "Add Length",
   "@addLengthSetting": {},
   "relativeTime": "{hours}h {relative, select, ahead{ahead} behind{behind} other{Other}}",
-  "@relativeTime": {},
+  "@relativeTime": {
+    "placeholders": {
+      "relative": {
+        "type": "String"
+      },
+      "hours": {
+        "type": "String"
+      }
+    }
+  },
   "sameTime": "Same time",
   "@sameTime": {},
   "searchSettingPlaceholder": "Search for a setting",
@@ -722,19 +752,61 @@
   "tagNamePlaceholder": "Tag name",
   "@tagNamePlaceholder": {},
   "hoursString": "{count, plural, =0{} =1{1 hour} other{{count} hours}}",
-  "@hoursString": {},
+  "@hoursString": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "minutesString": "{count, plural, =0{} =1{1 minute} other{{count} minutes}}",
-  "@minutesString": {},
+  "@minutesString": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "secondsString": "{count, plural, =0{} =1{1 second} other{{count} seconds}}",
-  "@secondsString": {},
-  "daysString":  "{count, plural, =0{} =1{1 day} other{{count} days}}",
-  "@daysString": {},
-  "weeksString":  "{count, plural, =0{} =1{1 week} other{{count} weeks}}",
-  "@weeksString": {},
-  "monthsString":  "{count, plural, =0{} =1{1 month} other{{count} months}}",
-  "@monthsString": {},
-  "yearsString":  "{count, plural, =0{} =1{1 year} other{{count} years}}",
-  "@yearsString": {},
+  "@secondsString": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "daysString": "{count, plural, =0{} =1{1 day} other{{count} days}}",
+  "@daysString": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksString": "{count, plural, =0{} =1{1 week} other{{count} weeks}}",
+  "@weeksString": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthsString": "{count, plural, =0{} =1{1 month} other{{count} months}}",
+  "@monthsString": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "yearsString": "{count, plural, =0{} =1{1 year} other{{count} years}}",
+  "@yearsString": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "lessThanOneMinute": "less than 1 minute",
   "@lessThanOneMinute": {},
   "alarmRingInMessage": "Alarm will ring in {duration}",
@@ -784,6 +856,48 @@
   "@muteAlarmButton": {},
   "mutedAlarmButton": "Muted",
   "@mutedAlarmButton": {},
+  "ringingScreenSettingGroup": "Ringing Screen",
+  "@ringingScreenSettingGroup": {},
+  "ringingScreenSetting": "Ringing screen",
+  "@ringingScreenSetting": {},
+  "ringingScreenMissionFirst": "Mission first",
+  "@ringingScreenMissionFirst": {},
+  "ringingScreenMissionFirstDescription": "Open straight on the mission with only a small snooze button. Solve the mission to stop the alarm.",
+  "@ringingScreenMissionFirstDescription": {},
+  "ringingScreenClassic": "Classic buttons",
+  "@ringingScreenClassic": {},
+  "ringingScreenClassicDescription": "Show the large dismiss and snooze buttons first, as before.",
+  "@ringingScreenClassicDescription": {},
+  "tapToMuteSetting": "Tap screen to mute",
+  "@tapToMuteSetting": {},
+  "tapToMuteSettingDescription": "Tap any empty part of the ringing screen to silence the alarm for a short time. Taps on the mission controls never mute.",
+  "@tapToMuteSettingDescription": {},
+  "muteLengthSetting": "Mute length",
+  "@muteLengthSetting": {},
+  "muteLength10": "10 seconds",
+  "@muteLength10": {},
+  "muteLength30": "30 seconds",
+  "@muteLength30": {},
+  "muteLength60": "60 seconds",
+  "@muteLength60": {},
+  "showSmallSnoozeSetting": "Show small snooze button",
+  "@showSmallSnoozeSetting": {},
+  "showSmallSnoozeSettingDescription": "Show one small snooze button in the corner of the ringing screen.",
+  "@showSmallSnoozeSettingDescription": {},
+  "tapScreenToMuteHint": "Tap screen to mute for {seconds} seconds",
+  "@tapScreenToMuteHint": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "snoozeButtonLabel": "Snooze",
+  "@snoozeButtonLabel": {},
+  "snoozeMinuteUnit": "minute",
+  "@snoozeMinuteUnit": {},
+  "snoozeMinutesUnit": "minutes",
+  "@snoozeMinutesUnit": {},
   "fullScreenIntentWarningTitle": "Alarm missions might not show over the lock screen",
   "@fullScreenIntentWarningTitle": {},
   "fullScreenIntentWarningDescription": "Alarms with missions won't pop up over the lock screen unless full screen alarms are allowed. Tap here to allow them in the notification settings.",
