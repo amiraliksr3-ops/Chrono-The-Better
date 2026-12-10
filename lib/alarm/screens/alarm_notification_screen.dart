@@ -4,6 +4,7 @@ import 'package:clock_app/alarm/logic/alarm_mute.dart';
 import 'package:clock_app/alarm/utils/alarm_id.dart';
 import 'package:clock_app/alarm/types/alarm.dart';
 import 'package:clock_app/alarm/widgets/alarm_mute_bar.dart';
+import 'package:clock_app/alarm/widgets/mission_alarm_screen.dart';
 import 'package:clock_app/common/types/notification_type.dart';
 import 'package:clock_app/common/widgets/clock/digital_clock.dart';
 import 'package:clock_app/developer/logic/logger.dart';
@@ -42,6 +43,7 @@ class _AlarmNotificationScreenState extends State<AlarmNotificationScreen> {
   late Widget _currentWidget;
   late int _currentIndex = widget.initialIndex;
   late Widget actionWidget;
+  late MissionRingingSettings _ringingSettings;
   StreamSubscription<FGBGType>? _fgbgSubscription;
 
   /// Whether the alarm handled by this screen is still ringing. Used to only
@@ -96,6 +98,34 @@ class _AlarmNotificationScreenState extends State<AlarmNotificationScreen> {
     });
   }
 
+  /// Resolves the ringing settings once, at ring time. Per-alarm values come
+  /// from the alarm itself; an alarm saved before these settings existed
+  /// throws on lookup and falls back to the defaults: mission first, tap to
+  /// mute on, 30 seconds, small snooze shown.
+  MissionRingingSettings _resolveRingingSettings() {
+    try {
+      final seconds = alarm.muteLengthSeconds;
+      return MissionRingingSettings(
+        tapToMute: alarm.tapToMute,
+        muteDuration: Duration(
+          seconds: (seconds == 10 || seconds == 30 || seconds == 60)
+              ? seconds
+              : AlarmMuteController.muteDuration.inSeconds,
+        ),
+        showSnoozeButton: alarm.showSmallSnooze,
+        missionFirst: alarm.missionFirst,
+      );
+    } catch (e) {
+      logger.e("Could not read ringing settings, using defaults: $e");
+      return const MissionRingingSettings(
+        tapToMute: true,
+        muteDuration: AlarmMuteController.muteDuration,
+        showSnoozeButton: true,
+        missionFirst: true,
+      );
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -107,9 +137,12 @@ class _AlarmNotificationScreenState extends State<AlarmNotificationScreen> {
       return;
     }
     alarm = currentAlarm;
+    _ringingSettings = _resolveRingingSettings();
 
-    // Start a fresh mute session for this ringing screen
-    AlarmMuteController.instance.reset(alarm.playbackVolume);
+    // Start a fresh mute session for this ringing screen, with the chosen
+    // mute length. Extra taps while muted are ignored by the controller.
+    AlarmMuteController.instance.reset(alarm.playbackVolume,
+        muteDuration: _ringingSettings.muteDuration);
 
     // Guarantee lock-screen presentation: the ringing screen must show over
     // the lock screen and keep the display on, no matter which path opened it.
@@ -137,6 +170,15 @@ class _AlarmNotificationScreenState extends State<AlarmNotificationScreen> {
       logger.e(e.toString());
     }
 
+    // Mission-first is the new default: an alarm with tasks opens straight
+    // on the first mission. The old flow (big dismiss and snooze buttons,
+    // then missions) stays as the Classic setting. An alarm with no tasks
+    // has nothing to solve, so it keeps the classic action as its centre.
+    final missionFirstStart =
+        _ringingSettings.missionFirst && alarm.tasks.isNotEmpty;
+    if (missionFirstStart && widget.initialIndex < 0) {
+      _currentIndex = 0;
+    }
     _setNextWidget();
   }
 
@@ -156,6 +198,20 @@ class _AlarmNotificationScreenState extends State<AlarmNotificationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Mission-first: the mission card is the whole screen. Empty-screen taps
+    // mute; control taps never do. See MissionAlarmScreen.
+    if (_ringingSettings.missionFirst && alarm.tasks.isNotEmpty) {
+      return MissionAlarmScreen(
+        alarm: alarm,
+        mission: _currentIndex > 0 ? _currentWidget : null,
+        settings: _ringingSettings,
+        onSnooze: alarm.canBeSnoozed ? _snoozeAlarm : null,
+      );
+    }
+
+    // Classic flow: big dismiss/snooze action first, then missions. Any tap
+    // or drag while muted renews the mute (mission interaction), and the
+    // mute button starts a mute. Empty taps here never start a mute.
     return Listener(
       onPointerDown: (_) => AlarmMuteController.instance.interact(),
       onPointerMove: (_) => AlarmMuteController.instance.interact(),
